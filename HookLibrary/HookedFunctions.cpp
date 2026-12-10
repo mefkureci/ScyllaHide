@@ -46,6 +46,32 @@ NTSTATUS NTAPI HookedNtSetInformationThread(HANDLE ThreadHandle, THREADINFOCLASS
     return HookDllData.dNtSetInformationThread(ThreadHandle, ThreadInformationClass, ThreadInformation, ThreadInformationLength);
 }
 
+// HookedNtSetInformationThread fakes STATUS_SUCCESS for ThreadHideFromDebugger without actually
+// hiding the thread (so debug events keep flowing). Protectors that later *query* the hidden state
+// via NtQueryInformationThread(ThreadHideFromDebugger) would otherwise read the real value 0 and
+// detect the debugger (e.g. VMProtect 3.9.4 / 3.10.1 reject when the hidden byte is 0).
+// Report the thread as hidden to keep the set/query pair consistent.
+NTSTATUS NTAPI HookedNtQueryInformationThread(HANDLE ThreadHandle, THREADINFOCLASS ThreadInformationClass, PVOID ThreadInformation, ULONG ThreadInformationLength, PULONG ReturnLength)
+{
+    NTSTATUS ntStat = HookDllData.dNtQueryInformationThread(ThreadHandle, ThreadInformationClass, ThreadInformation, ThreadInformationLength, ReturnLength);
+
+    if (ThreadInformationClass == ThreadHideFromDebugger &&
+        ThreadInformation != nullptr &&
+        ThreadInformationLength == sizeof(BOOLEAN) &&
+        NT_SUCCESS(ntStat) &&
+        (ThreadHandle == NtCurrentThread ||
+            HandleToULong(NtCurrentTeb()->ClientId.UniqueProcess) == GetProcessIdByThreadHandle(ThreadHandle))) //thread inside this process?
+    {
+        BACKUP_RETURNLENGTH();
+
+        *(PBOOLEAN)ThreadInformation = TRUE; //pretend the thread is hidden from the debugger
+
+        RESTORE_RETURNLENGTH();
+    }
+
+    return ntStat;
+}
+
 NTSTATUS NTAPI HookedNtQuerySystemInformation(SYSTEM_INFORMATION_CLASS SystemInformationClass, PVOID SystemInformation, ULONG SystemInformationLength, PULONG ReturnLength)
 {
     if (SystemInformationClass == SystemKernelDebuggerInformation ||

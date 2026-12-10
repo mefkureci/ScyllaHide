@@ -37,6 +37,7 @@ typedef struct _HOOK_DLL_DATA {
     BOOLEAN EnableOutputDebugStringHook;
 
     BOOLEAN EnableNtSetInformationThreadHook;
+    BOOLEAN EnableNtQueryInformationThreadHook;
     BOOLEAN EnableNtQuerySystemInformationHook;
     BOOLEAN EnableNtQueryInformationProcessHook;
 	BOOLEAN EnableNtSetInformationProcessHook;
@@ -88,6 +89,8 @@ typedef struct _HOOK_DLL_DATA {
 	DWORD NtSetDebugFilterStateBackupSize;
     t_NtSetInformationThread dNtSetInformationThread;
     DWORD NtSetInformationThreadBackupSize;
+    t_NtQueryInformationThread dNtQueryInformationThread;
+    DWORD NtQueryInformationThreadBackupSize;
     t_NtQuerySystemInformation dNtQuerySystemInformation;
     DWORD NtQuerySystemInformationBackupSize;
     t_NtSetInformationProcess dNtSetInformationProcess;

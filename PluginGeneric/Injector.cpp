@@ -636,6 +636,9 @@ void FillHookDllData(HANDLE hProcess, HOOK_DLL_DATA *hdd)
     hdd->EnablePebOsBuildNumber = g_settings.opts().fixPebOsBuildNumber;
     hdd->EnableOutputDebugStringHook = g_settings.opts().hookOutputDebugStringA;
     hdd->EnableNtSetInformationThreadHook = g_settings.opts().hookNtSetInformationThread;
+    // Query side of ThreadHideFromDebugger: spoof the hidden state so protectors that verify the
+    // set (e.g. VMProtect 3.9.4/3.10.1) don't detect it. Tied to the same option as the set hook.
+    hdd->EnableNtQueryInformationThreadHook = g_settings.opts().hookNtSetInformationThread;
     hdd->EnableNtQueryInformationProcessHook = g_settings.opts().hookNtQueryInformationProcess;
     hdd->EnableNtQuerySystemInformationHook = g_settings.opts().hookNtQuerySystemInformation;
     hdd->EnableNtQueryObjectHook = g_settings.opts().hookNtQueryObject;

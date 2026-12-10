@@ -54,6 +54,7 @@ t_NtUserQueryWindow _NtUserQueryWindow = 0;
 t_NtUserGetForegroundWindow _NtUserGetForegroundWindow = 0;
 
 t_NtSetInformationThread _NtSetInformationThread = 0;
+t_NtQueryInformationThread _NtQueryInformationThread = 0;
 t_NtQuerySystemInformation _NtQuerySystemInformation = 0;
 t_NtQueryInformationProcess _NtQueryInformationProcess = 0;
 t_NtSetInformationProcess _NtSetInformationProcess = 0;
@@ -85,6 +86,7 @@ bool ApplyNtdllHook(HOOK_DLL_DATA * hdd, HANDLE hProcess, BYTE * dllMemory, DWOR
 #endif
 
     void * HookedNtSetInformationThread = (void *)(GetDllFunctionAddressRVA(dllMemory, "HookedNtSetInformationThread") + imageBase);
+    void * HookedNtQueryInformationThread = (void *)(GetDllFunctionAddressRVA(dllMemory, "HookedNtQueryInformationThread") + imageBase);
     void * HookedNtQuerySystemInformation = (void *)(GetDllFunctionAddressRVA(dllMemory, "HookedNtQuerySystemInformation") + imageBase);
     void * HookedNtQueryInformationProcess = (void *)(GetDllFunctionAddressRVA(dllMemory, "HookedNtQueryInformationProcess") + imageBase);
     void * HookedNtSetInformationProcess = (void *)(GetDllFunctionAddressRVA(dllMemory, "HookedNtSetInformationProcess") + imageBase);
@@ -109,6 +111,7 @@ bool ApplyNtdllHook(HOOK_DLL_DATA * hdd, HANDLE hProcess, BYTE * dllMemory, DWOR
     HookedNativeCallInternal = (void *)(GetDllFunctionAddressRVA(dllMemory, "HookedNativeCallInternal") + imageBase);
 
     _NtSetInformationThread = (t_NtSetInformationThread)GetProcAddress(hNtdll, "NtSetInformationThread");
+    _NtQueryInformationThread = (t_NtQueryInformationThread)GetProcAddress(hNtdll, "NtQueryInformationThread");
     _NtQuerySystemInformation = (t_NtQuerySystemInformation)GetProcAddress(hNtdll, "NtQuerySystemInformation");
     _NtQueryInformationProcess = (t_NtQueryInformationProcess)GetProcAddress(hNtdll, "NtQueryInformationProcess");
     _NtSetInformationProcess = (t_NtSetInformationProcess)GetProcAddress(hNtdll, "NtSetInformationProcess");
@@ -160,6 +163,11 @@ bool ApplyNtdllHook(HOOK_DLL_DATA * hdd, HANDLE hProcess, BYTE * dllMemory, DWOR
     {
         g_log.LogDebug(L"ApplyNtdllHook -> Hooking NtSetInformationThread");
         HOOK_NATIVE(NtSetInformationThread);
+    }
+    if (hdd->EnableNtQueryInformationThreadHook == TRUE)
+    {
+        g_log.LogDebug(L"ApplyNtdllHook -> Hooking NtQueryInformationThread");
+        HOOK_NATIVE(NtQueryInformationThread);
     }
     if (hdd->EnableNtQuerySystemInformationHook == TRUE)
     {
@@ -642,6 +650,7 @@ void RestoreNtdllHooks(HOOK_DLL_DATA * hdd, HANDLE hProcess)
             RESTORE_JMP(NtQueryInformationProcess);
             RESTORE_JMP(NtQuerySystemInformation);
             RESTORE_JMP(NtSetInformationThread);
+            RESTORE_JMP(NtQueryInformationThread);
             RESTORE_JMP(NtOpenFile);
             RESTORE_JMP(NtCreateSection);
             RESTORE_JMP(NtMapViewOfSection);
@@ -661,6 +670,7 @@ void RestoreNtdllHooks(HOOK_DLL_DATA * hdd, HANDLE hProcess)
     RESTORE_JMP(NtQueryInformationProcess);
     RESTORE_JMP(NtQuerySystemInformation);
     RESTORE_JMP(NtSetInformationThread);
+    RESTORE_JMP(NtQueryInformationThread);
     RESTORE_JMP(NtOpenFile);
     RESTORE_JMP(NtCreateSection);
     RESTORE_JMP(NtMapViewOfSection);
@@ -679,6 +689,7 @@ void RestoreNtdllHooks(HOOK_DLL_DATA * hdd, HANDLE hProcess)
     FREE_HOOK(NtQueryInformationProcess);
     FREE_HOOK(NtQuerySystemInformation);
     FREE_HOOK(NtSetInformationThread);
+    FREE_HOOK(NtQueryInformationThread);
     FREE_HOOK(NtOpenFile);
     FREE_HOOK(NtCreateSection);
     FREE_HOOK(NtMapViewOfSection);
